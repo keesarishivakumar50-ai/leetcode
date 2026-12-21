@@ -1,26 +1,29 @@
 class Solution {
     public long maximumSubarraySum(int[] nums, int k) {
-        Set<Integer> hash = new HashSet<>();
-        long sum = 0, max = 0;
-        int left = 0;
+        Map<Integer, Integer> freq = new HashMap<>();
+        long sum = 0;
+        long max = 0;
 
-        for (int right = 0; right < nums.length; right++) {
-            while (hash.contains(nums[right])) {
-                hash.remove(nums[left]);
-                sum -= nums[left];
-                left++;
+        for (int i = 0; i < nums.length; i++) {
+            sum += nums[i];
+            freq.put(nums[i], freq.getOrDefault(nums[i], 0) + 1);
+
+            if (i >= k) {
+                int outgoing = nums[i - k];
+                sum -= outgoing;
+                int count = freq.get(outgoing) - 1;
+                if (count == 0) {
+                    freq.remove(outgoing);
+                } else {
+                    freq.put(outgoing, count);
+                }
             }
 
-            sum += nums[right];
-            hash.add(nums[right]);
-
-            if (right - left + 1 == k) {
+            if (i >= k - 1 && freq.size() == k) {
                 max = Math.max(max, sum);
-                hash.remove(nums[left]);
-                sum -= nums[left];
-                left++;
             }
         }
+
         return max;
     }
 }
